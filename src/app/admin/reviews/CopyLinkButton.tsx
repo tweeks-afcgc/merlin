@@ -8,7 +8,6 @@ export default function CopyLinkButton({ url }: { url: string }) {
   async function handleCopy() {
     await navigator.clipboard.writeText(url)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2500)
   }
 
   return (
