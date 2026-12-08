@@ -6,6 +6,7 @@ import AppShell from '@/components/AppShell'
 import { teamDisplayName, fixtureOpponentName, type Season } from '@/lib/teamUtils'
 import CopyLinkButton from './CopyLinkButton'
 import DeleteReviewButton from './DeleteReviewButton'
+import ResetReviewButton from './ResetReviewButton'
 import TabBar from './TabBar'
 
 export const dynamic = 'force-dynamic'
@@ -254,11 +255,15 @@ export default async function AdminReviewsPage({
                                   <p className="mt-1 text-xs text-gray-400 italic">Awaiting submission</p>
                                 )}
                               </div>
-                              {/* Actions — vertical on mobile, horizontal on sm+ */}
                               {activeTab === 'incomplete' && !group.ref.submitted && (
                                 <div className="flex flex-col sm:flex-row items-center gap-0.5 flex-shrink-0 ml-1">
                                   <CopyLinkButton url={group.ref.url} />
                                   <DeleteReviewButton reviewId={group.reviewId} type="referee" />
+                                </div>
+                              )}
+                              {activeTab === 'complete' && group.ref.submitted && (
+                                <div className="flex-shrink-0 ml-1">
+                                  <ResetReviewButton reviewId={group.reviewId} type="referee" />
                                 </div>
                               )}
                             </div>
@@ -298,6 +303,11 @@ export default async function AdminReviewsPage({
                                 <div className="flex flex-col sm:flex-row items-center gap-0.5 flex-shrink-0 ml-1">
                                   <CopyLinkButton url={group.mgr.url} />
                                   <DeleteReviewButton reviewId={group.reviewId} type="manager" />
+                                </div>
+                              )}
+                              {activeTab === 'complete' && group.mgr.submitted && (
+                                <div className="flex-shrink-0 ml-1">
+                                  <ResetReviewButton reviewId={group.reviewId} type="manager" />
                                 </div>
                               )}
                             </div>
