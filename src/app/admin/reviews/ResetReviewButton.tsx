@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { deleteReview } from './actions'
+import { resetSubmittedReview } from './actions'
 
 export default function ResetReviewButton({ reviewId, type }: { reviewId: string; type: 'referee' | 'manager' }) {
   const [open, setOpen] = useState(false)
@@ -11,7 +11,7 @@ export default function ResetReviewButton({ reviewId, type }: { reviewId: string
 
   async function handleReset() {
     setResetting(true)
-    const result = await deleteReview(reviewId, type)
+    const result = await resetSubmittedReview(reviewId, type)
     if (result?.error) {
       setResetting(false)
       alert(result.error)

@@ -92,6 +92,17 @@ export async function deleteReview(reviewId: string, type: 'referee' | 'manager'
   return {}
 }
 
+export async function resetSubmittedReview(reviewId: string, type: 'referee' | 'manager') {
+  const supabase = await createClient()
+  const update = type === 'referee'
+    ? { ref_submitted_at: null, ref_coaches_score: null, ref_spectators_score: null, ref_players_score: null, ref_experience_score: null, ref_comments: null }
+    : { manager_submitted_at: null, manager_ref_score: null, manager_comments: null }
+  const { error } = await supabase.from('fixture_reviews').update(update).eq('id', reviewId)
+  if (error) return { error: error.message }
+  revalidatePath('/admin/reviews')
+  return {}
+}
+
 export async function resetManagerReview(fixtureId: string) {
   const supabase = await createClient()
   const { error } = await supabase
