@@ -32,7 +32,7 @@ export default async function FixturesDashboardPage({
   const fixtureSelect = `
     id, date, kickoff_time, venue, confirmed, pitch_id, is_mirror,
     referee_required, league_assigned_referee, referee_id, volunteer_referee_id,
-    team_id, season_id, cancelled, cancellation_reason, goals_for, goals_against,
+    team_id, season_id, cancelled, cancellation_reason, goals_for, goals_against, match_abandoned, abandonment_notes,
     teams(id, name, type, founding_age_group, founding_season_id, age_group, nickname, gender, format, kit_jersey, kit_shorts, kit_socks),
     club_teams(id, name, internal_team_id, clubs(name)),
     venues(name, address, notes),
@@ -166,6 +166,8 @@ export default async function FixturesDashboardPage({
       cancellationReason: f.cancellation_reason ?? null,
       goalsFor: f.goals_for ?? null,
       goalsAgainst: f.goals_against ?? null,
+      matchAbandoned: f.match_abandoned ?? false,
+      abandonmentNotes: f.abandonment_notes ?? null,
       isMirror: f.is_mirror ?? false,
     }
   })

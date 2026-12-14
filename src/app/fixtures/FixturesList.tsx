@@ -42,6 +42,8 @@ type Fixture = {
   cancellationReason: string | null
   goalsFor: number | null
   goalsAgainst: number | null
+  matchAbandoned: boolean
+  abandonmentNotes: string | null
   isMirror: boolean
 }
 
@@ -177,8 +179,15 @@ function FixtureRow({ f, canConfirm, showTeam = true }: { f: Fixture; canConfirm
           <EmailModal fixture={f} />
         )}
         {f.goalsFor !== null && f.goalsAgainst !== null ? (
-          <span className={`text-sm font-bold tabular-nums ${f.goalsFor > f.goalsAgainst ? 'text-green-700' : f.goalsFor < f.goalsAgainst ? 'text-red-600' : 'text-amber-600'}`}>
-            {f.goalsFor} - {f.goalsAgainst}
+          <span className="inline-flex items-center gap-1">
+            <span className={`text-sm font-bold tabular-nums ${f.goalsFor > f.goalsAgainst ? 'text-green-700' : f.goalsFor < f.goalsAgainst ? 'text-red-600' : 'text-amber-600'}`}>
+              {f.goalsFor} - {f.goalsAgainst}
+            </span>
+            {f.matchAbandoned && (
+              <span title={f.abandonmentNotes ?? 'Match abandoned'} className="text-orange-500" aria-label="Match abandoned">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 14h-2V9h2m0 9h-2v-2h2M1 21h22L12 2 1 21z"/></svg>
+              </span>
+            )}
           </span>
         ) : canConfirm ? (
           f.isMirror ? (
@@ -483,7 +492,7 @@ function ageSort(a: Fixture, b: Fixture) {
 }
 
 function PastView({ fixtures, canConfirm }: { fixtures: Fixture[]; canConfirm: boolean }) {
-  const [sortMode, setSortMode] = useState<PastSortMode>('time')
+  const [sortMode, setSortMode] = useState<PastSortMode>('age')
 
   const byDate = new Map<string, Fixture[]>()
   for (const f of fixtures) {
@@ -535,8 +544,15 @@ function PastView({ fixtures, canConfirm }: { fixtures: Fixture[]; canConfirm: b
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       {hasResult ? (
-                        <span className={`text-sm font-bold tabular-nums ${resultColour}`}>
-                          {gf} - {ga}
+                        <span className="inline-flex items-center gap-1">
+                          <span className={`text-sm font-bold tabular-nums ${resultColour}`}>
+                            {gf} - {ga}
+                          </span>
+                          {f.matchAbandoned && (
+                            <span title={f.abandonmentNotes ?? 'Match abandoned'} className="text-orange-500" aria-label="Match abandoned">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 14h-2V9h2m0 9h-2v-2h2M1 21h22L12 2 1 21z"/></svg>
+                            </span>
+                          )}
                         </span>
                       ) : (
                         <span className="text-sm text-gray-300">- - -</span>

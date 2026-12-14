@@ -145,6 +145,8 @@ export default function EditFixturePage() {
   const [isMirror, setIsMirror] = useState(false)
   const [isIntraClubPrimary, setIsIntraClubPrimary] = useState(false)
   const [intraClubTeamId, setIntraClubTeamId] = useState('')
+  const [matchAbandoned, setMatchAbandoned] = useState(false)
+  const [abandonmentNotes, setAbandonmentNotes] = useState('')
 
   const [players, setPlayers] = useState<Player[]>([])
   const [perfs, setPerfs] = useState<Record<string, PlayerPerformance>>({})
@@ -241,6 +243,8 @@ export default function EditFixturePage() {
         setConfirmed(confirmedVal)
         setIsCancelled(!!(fixture as any).cancelled)
         setCancellationReason((fixture as any).cancellation_reason ?? null)
+        setMatchAbandoned(!!(fixture as any).match_abandoned)
+        setAbandonmentNotes((fixture as any).abandonment_notes ?? '')
         const mirror = !!(fixture as any).is_mirror
         setIsMirror(mirror)
         setIsIntraClubPrimary(!mirror && !!(fixture as any).linked_fixture_id)
@@ -382,6 +386,8 @@ export default function EditFixturePage() {
     fd.set('referee_required', refereeRequired ? 'true' : 'false')
     fd.set('referee_id', refereeRequired ? refereeId : '')
     fd.set('goals_for', goalsFor); fd.set('goals_against', goalsAgainst)
+    fd.set('match_abandoned', matchAbandoned ? 'true' : 'false')
+    fd.set('abandonment_notes', abandonmentNotes)
     fd.set('confirmed', confirmed ? 'true' : 'false')
     const result = await updateFixture(fixtureId, teamId, fd)
     if (result?.error) { setError(result.error); setSaving(false); return }
@@ -405,6 +411,8 @@ export default function EditFixturePage() {
     fd.set('referee_required', refereeRequired ? 'true' : 'false')
     fd.set('referee_id', refereeRequired ? refereeId : '')
     fd.set('goals_for', goalsFor); fd.set('goals_against', goalsAgainst)
+    fd.set('match_abandoned', matchAbandoned ? 'true' : 'false')
+    fd.set('abandonment_notes', abandonmentNotes)
     fd.set('confirmed', confirmed ? 'true' : 'false')
     const result = await updateFixture(fixtureId, teamId, fd)
     if (result?.error) { setError(result.error); setSaving(false); return }
@@ -773,8 +781,28 @@ export default function EditFixturePage() {
                           placeholder="—" className={`${inputCls} text-center text-2xl font-bold`} />
                       </div>
                     </div>
+                    <div className="mt-3 pt-3 border-t border-gray-50 space-y-2">
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={matchAbandoned}
+                          onChange={e => { setMatchAbandoned(e.target.checked); mark() }}
+                          className="rounded border-gray-300 text-orange-500 focus:ring-orange-400"
+                        />
+                        <span className="text-sm text-gray-700 font-medium">Match abandoned</span>
+                      </label>
+                      {matchAbandoned && (
+                        <textarea
+                          value={abandonmentNotes}
+                          onChange={e => { setAbandonmentNotes(e.target.value); mark() }}
+                          rows={2}
+                          placeholder="Reason for abandonment…"
+                          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-400 resize-y"
+                        />
+                      )}
+                    </div>
                     {goalsFor !== '' && goalsAgainst !== '' && (
-                      <div className="pt-3 border-t border-gray-50 mt-1">
+                      <div className="pt-3">
                         <button
                           type="button"
                           onClick={handleSaveAndGenerateLinks}
